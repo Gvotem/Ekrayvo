@@ -1,0 +1,66 @@
+<Window x:Class="Ekrayvo.Views.SelectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Black"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
+        Cursor="Cross" PreviewKeyDown="Window_PreviewKeyDown"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseMove="Window_MouseMove" MouseLeftButtonUp="Window_MouseLeftButtonUp">
+  <Grid x:Name="Root">
+    <Image x:Name="ScreenshotImage" Stretch="Fill"/>
+    <Rectangle Fill="#74000000"/>
+    <Canvas>
+      <Rectangle x:Name="SelectionRect" Visibility="Collapsed" Stroke="#FF9D43" StrokeThickness="2" Fill="#10FFFFFF">
+        <Rectangle.Effect><DropShadowEffect Color="#FF8A2A" BlurRadius="22" ShadowDepth="0" Opacity="0.9"/></Rectangle.Effect>
+      </Rectangle>
+      <Border x:Name="Hint" Canvas.Left="28" Canvas.Top="28" Background="#E9202020" CornerRadius="12" Padding="14,10">
+        <StackPanel>
+          <TextBlock x:Name="HintTitle" Text="Выберите область" Foreground="White" FontWeight="SemiBold" FontSize="14"/>
+          <TextBlock x:Name="HintDescription" Text="Зажмите мышь и обведите изображение · ESC — отмена" Foreground="#A7AAB3" FontSize="11" Margin="0,4,0,0"/>
+        </StackPanel>
+      </Border>
+    </Canvas>
+    <Grid IsHitTestVisible="False">
+      <Rectangle Height="42" VerticalAlignment="Top">
+        <Rectangle.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#78FF781E" Offset="0"/>
+            <GradientStop Color="#43FF8A2A" Offset="0.18"/>
+            <GradientStop Color="#18FF9D43" Offset="0.52"/>
+            <GradientStop Color="#00FF9D43" Offset="1"/>
+          </LinearGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <Rectangle Height="42" VerticalAlignment="Bottom">
+        <Rectangle.Fill>
+          <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+            <GradientStop Color="#78FF781E" Offset="0"/>
+            <GradientStop Color="#43FF8A2A" Offset="0.18"/>
+            <GradientStop Color="#18FF9D43" Offset="0.52"/>
+            <GradientStop Color="#00FF9D43" Offset="1"/>
+          </LinearGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <Rectangle Width="42" HorizontalAlignment="Left">
+        <Rectangle.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#78FF781E" Offset="0"/>
+            <GradientStop Color="#43FF8A2A" Offset="0.18"/>
+            <GradientStop Color="#18FF9D43" Offset="0.52"/>
+            <GradientStop Color="#00FF9D43" Offset="1"/>
+          </LinearGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+      <Rectangle Width="42" HorizontalAlignment="Right">
+        <Rectangle.Fill>
+          <LinearGradientBrush StartPoint="1,0" EndPoint="0,0">
+            <GradientStop Color="#78FF781E" Offset="0"/>
+            <GradientStop Color="#43FF8A2A" Offset="0.18"/>
+            <GradientStop Color="#18FF9D43" Offset="0.52"/>
+            <GradientStop Color="#00FF9D43" Offset="1"/>
+          </LinearGradientBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+    </Grid>
+  </Grid>
+</Window>

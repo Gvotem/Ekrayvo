@@ -1,0 +1,37 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Pp]ublish/
+.deploy/
+
+# IDE and local tooling
+.vs/
+.vscode/
+.idea/
+.agents/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Generated application bundles and release archives
+Ekrayvo-App*/
+*.zip
+*.7z
+*.rar
+
+# Local diagnostic images
+Assets/embedded-icon-check*.png
+Assets/*-preview.png
+
+# Logs, crash dumps and temporary files
+*.log
+*.dmp
+*.tmp
+*.temp
+
+# Windows metadata
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

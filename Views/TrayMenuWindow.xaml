@@ -1,0 +1,152 @@
+<Window x:Class="Ekrayvo.Views.TrayMenuWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="250" Height="202"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="Manual" Deactivated="Window_Deactivated"
+        SnapsToDevicePixels="True" UseLayoutRounding="True">
+  <Window.Resources>
+    <Style x:Key="TrayActionButton" TargetType="Button">
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="Padding" Value="7,0"/>
+      <Setter Property="Foreground" Value="#F2F3F6"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="ActionCard" Background="{TemplateBinding Background}"
+                    CornerRadius="9" Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="ActionCard" Property="Background" Value="#FF343434"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="ActionCard" Property="Background" Value="#FF292929"/>
+                <Setter TargetName="ActionCard" Property="Opacity" Value="0.86"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="ExitButton" TargetType="Button" BasedOn="{StaticResource TrayActionButton}">
+      <Setter Property="Foreground" Value="#FFB1B5"/>
+    </Style>
+  </Window.Resources>
+
+  <Border x:Name="RootCard" Margin="8" CornerRadius="16"
+          Background="#FD202020" BorderBrush="#30FFFFFF" BorderThickness="1"
+          RenderTransformOrigin="0.9,1">
+    <Border.Effect>
+      <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="4" Opacity="0.48"/>
+    </Border.Effect>
+    <Border.RenderTransform>
+      <ScaleTransform x:Name="MenuScale" ScaleX="0.96" ScaleY="0.96"/>
+    </Border.RenderTransform>
+
+    <Grid Margin="9,6,9,6">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="44"/>
+        <RowDefinition Height="1"/>
+        <RowDefinition Height="82"/>
+        <RowDefinition Height="1"/>
+        <RowDefinition Height="40"/>
+      </Grid.RowDefinitions>
+
+      <Grid Grid.Row="0" Margin="6,0,5,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Border Width="32" Height="32" CornerRadius="10" VerticalAlignment="Center"
+                Background="#263BD4A0" BorderBrush="#554DE0AF" BorderThickness="1" Margin="0,0,9,0">
+          <Image Width="26" Height="26" Source="/Assets/Ekrayvo-icon.png" Stretch="Uniform"/>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="EKRAYVO" Foreground="#F7F8FA" FontSize="12.5" FontWeight="SemiBold"/>
+          <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+            <Ellipse Width="5" Height="5" Fill="#66D8A8" Margin="0,0,6,0" VerticalAlignment="Center">
+              <Ellipse.Effect>
+                <DropShadowEffect Color="#66D8A8" BlurRadius="6" ShadowDepth="0" Opacity="0.72"/>
+              </Ellipse.Effect>
+            </Ellipse>
+            <TextBlock Text="Работает" Foreground="#858995" FontSize="9.5"/>
+          </StackPanel>
+        </StackPanel>
+        <Border Grid.Column="2" Background="#2C2C2C" BorderBrush="#30FFFFFF" BorderThickness="1" CornerRadius="5"
+                Padding="6,2" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock Text="ALT + Q" Foreground="#A0A4AE" FontSize="8.8" FontWeight="SemiBold"/>
+        </Border>
+      </Grid>
+
+      <Border Grid.Row="1" Height="1" Background="#1EFFFFFF" Margin="5,0"/>
+
+      <StackPanel Grid.Row="2" Margin="0,1">
+        <Button Style="{StaticResource TrayActionButton}" Click="Settings_Click">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="35"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="10"/>
+            </Grid.ColumnDefinitions>
+            <Border Width="27" Height="27" CornerRadius="8" HorizontalAlignment="Left"
+                    Background="#28FF9D43" BorderBrush="#4DFF9D43" BorderThickness="1">
+              <Path Width="14" Height="14" Stretch="Uniform" Stroke="#FFB15E" StrokeThickness="1.55" StrokeLineJoin="Round"
+                    Data="M8,1.5 L10,1.5 L10.7,3.4 L12.1,4.2 L14.1,3.8 L15.1,5.5 L13.8,7.1 L13.8,8.8 L15.1,10.5 L14.1,12.2 L12.1,11.8 L10.7,12.6 L10,14.5 L8,14.5 L7.3,12.6 L5.9,11.8 L3.9,12.2 L2.9,10.5 L4.2,8.8 L4.2,7.1 L2.9,5.5 L3.9,3.8 L5.9,4.2 L7.3,3.4 Z M9,6 A2,2 0 1 0 9,10 A2,2 0 1 0 9,6"/>
+            </Border>
+            <TextBlock Grid.Column="1" Text="Настройки" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Path Grid.Column="2" Width="5" Height="8" Stroke="#626670" StrokeThickness="1.4"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,1 L4,4 L1,7" VerticalAlignment="Center"/>
+          </Grid>
+        </Button>
+
+        <Button Style="{StaticResource TrayActionButton}" Click="Restart_Click">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="35"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="10"/>
+            </Grid.ColumnDefinitions>
+            <Border Width="27" Height="27" CornerRadius="8" HorizontalAlignment="Left"
+                    Background="#241BC8FF" BorderBrush="#4935CFFF" BorderThickness="1">
+              <Path Width="15" Height="15" Stretch="Uniform" Stroke="#62D6FF" StrokeThickness="1.55"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M14.5,5.5 V1.8 L12.8,3.5 A6.2,6.2 0 1 0 15,8.2 M12.8,3.5 H9.5"/>
+            </Border>
+            <TextBlock Grid.Column="1" Text="Перезапустить" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Path Grid.Column="2" Width="5" Height="8" Stroke="#626670" StrokeThickness="1.4"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,1 L4,4 L1,7" VerticalAlignment="Center"/>
+          </Grid>
+        </Button>
+      </StackPanel>
+
+      <Border Grid.Row="3" Height="1" Background="#1EFFFFFF" Margin="5,0"/>
+
+      <Button Grid.Row="4" Style="{StaticResource ExitButton}" Click="Exit_Click">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="35"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Border Width="27" Height="27" CornerRadius="8" HorizontalAlignment="Left"
+                  Background="#25F05D65" BorderBrush="#4AF56B72" BorderThickness="1">
+            <Path Width="14" Height="14" Stretch="Uniform" Stroke="#FF858A" StrokeThickness="1.6"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                  Data="M7,2 H3 A1.5,1.5 0 0 0 1.5,3.5 V12.5 A1.5,1.5 0 0 0 3,14 H7 M10,4 L14,8 L10,12 M14,8 H5"/>
+          </Border>
+          <TextBlock Grid.Column="1" Text="Выход" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </Grid>
+      </Button>
+
+    </Grid>
+  </Border>
+</Window>
