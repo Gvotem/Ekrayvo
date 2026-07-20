@@ -51,10 +51,26 @@ public sealed class TranslationOverlayWindow : Window
 
         var scaleX = Width / capture.Bitmap.Width;
         var scaleY = Height / capture.Bitmap.Height;
+        var sourceRects = blocks
+            .Select(block => new Rect(
+                block.Bounds.Left * scaleX,
+                block.Bounds.Top * scaleY,
+                Math.Max(20, block.Bounds.Width * scaleX),
+                Math.Max(14, block.Bounds.Height * scaleY)))
+            .ToArray();
 
         for (var i = 0; i < blocks.Count && i < translations.Count; i++)
         {
-            AddTranslationBlock(canvas, screenshot, capture.Bitmap, blocks[i], translations[i], scaleX, scaleY);
+            AddTranslationBlock(
+                canvas,
+                screenshot,
+                capture.Bitmap,
+                blocks[i],
+                translations[i],
+                sourceRects,
+                i,
+                scaleX,
+                scaleY);
         }
 
         var hint = new Border
@@ -100,30 +116,40 @@ public sealed class TranslationOverlayWindow : Window
         Drawing.Bitmap bitmap,
         OcrTextBlock source,
         string translation,
+        IReadOnlyList<Rect> sourceRects,
+        int sourceIndex,
         double scaleX,
         double scaleY)
     {
         translation = translation.Trim();
         if (translation.Length == 0 || string.Equals(source.Text.Trim(), translation, StringComparison.OrdinalIgnoreCase)) return;
 
-        var originalLeft = source.Bounds.Left * scaleX;
-        var originalTop = source.Bounds.Top * scaleY;
-        var originalWidth = Math.Max(20, source.Bounds.Width * scaleX);
-        var originalHeight = Math.Max(14, source.Bounds.Height * scaleY);
+        var original = sourceRects[sourceIndex];
+        var originalLeft = original.Left;
+        var originalTop = original.Top;
+        var originalWidth = original.Width;
+        var originalHeight = original.Height;
+        var available = CalculateAvailableBounds(sourceRects, sourceIndex, canvas.Width, canvas.Height);
 
         var lengthRatio = Math.Max(1, (double)translation.Length / Math.Max(1, source.Text.Length));
-        var widthFactor = Math.Clamp(Math.Sqrt(lengthRatio) * 1.08, 1.08, 1.85);
-        var maximumWidth = Math.Min(620, Math.Max(originalWidth, canvas.Width - 16));
-        var blockWidth = Math.Min(maximumWidth, Math.Max(originalWidth + 10, originalWidth * widthFactor));
-        var left = Math.Clamp(originalLeft - (blockWidth - originalWidth) / 2, 6, Math.Max(6, canvas.Width - blockWidth - 6));
-        blockWidth = Math.Min(blockWidth, canvas.Width - left - 6);
+        var widthFactor = Math.Clamp(Math.Sqrt(lengthRatio) * 1.04, 1, 1.6);
+        var desiredWidth = Math.Min(620, Math.Max(originalWidth + 6, originalWidth * widthFactor));
+        var blockWidth = Math.Max(12, Math.Min(desiredWidth, available.Width));
+        var left = Math.Clamp(
+            originalLeft - (blockWidth - originalWidth) / 2,
+            available.Left,
+            Math.Max(available.Left, available.Right - blockWidth));
 
-        var contentWidth = Math.Max(18, blockWidth - 10);
+        var contentWidth = Math.Max(8, blockWidth - 8);
         var preferredSize = Math.Clamp(originalHeight * 0.72, 10.5, 44);
-        var maximumTextHeight = Math.Max(originalHeight + 4, originalHeight * 1.45);
+        var maximumTextHeight = Math.Max(8, Math.Min(originalHeight * 1.28, available.Height - 4));
         var text = CreateFittedText(translation, contentWidth, maximumTextHeight, preferredSize);
-        var blockHeight = Math.Max(originalHeight + 4, Math.Min(maximumTextHeight + 8, text.DesiredSize.Height + 7));
-        var top = Math.Clamp(originalTop - (blockHeight - originalHeight) / 2, 4, Math.Max(4, canvas.Height - blockHeight - 4));
+        var desiredHeight = Math.Max(Math.Min(originalHeight + 2, available.Height), text.DesiredSize.Height + 4);
+        var blockHeight = Math.Max(8, Math.Min(desiredHeight, available.Height));
+        var top = Math.Clamp(
+            originalTop - (blockHeight - originalHeight) / 2,
+            available.Top,
+            Math.Max(available.Top, available.Bottom - blockHeight));
 
         var sampled = SampleSurroundingColor(bitmap, source.Bounds);
         var luminance = (sampled.R * 299 + sampled.G * 587 + sampled.B * 114) / 1000;
@@ -172,7 +198,7 @@ public sealed class TranslationOverlayWindow : Window
         content.Children.Add(tint);
         content.Children.Add(new Border
         {
-            Padding = new Thickness(5, 2, 5, 2),
+            Padding = new Thickness(4, 2, 4, 2),
             VerticalAlignment = VerticalAlignment.Stretch,
             Child = text
         });
@@ -180,6 +206,83 @@ public sealed class TranslationOverlayWindow : Window
         Canvas.SetLeft(content, left);
         Canvas.SetTop(content, top);
         canvas.Children.Add(content);
+    }
+
+    private static Rect CalculateAvailableBounds(
+        IReadOnlyList<Rect> sourceRects,
+        int sourceIndex,
+        double canvasWidth,
+        double canvasHeight)
+    {
+        const double outerMargin = 4;
+        const double gap = 2;
+        var current = sourceRects[sourceIndex];
+        var left = outerMargin;
+        var top = outerMargin;
+        var right = Math.Max(outerMargin, canvasWidth - outerMargin);
+        var bottom = Math.Max(outerMargin, canvasHeight - outerMargin);
+
+        for (var index = 0; index < sourceRects.Count; index++)
+        {
+            if (index == sourceIndex) continue;
+            var other = sourceRects[index];
+
+            var verticalOverlap = Math.Max(0, Math.Min(current.Bottom, other.Bottom) - Math.Max(current.Top, other.Top));
+            var sameRow = verticalOverlap >= Math.Min(current.Height, other.Height) * 0.22
+                          || Math.Abs(current.Top + current.Height / 2 - (other.Top + other.Height / 2))
+                          <= Math.Max(current.Height, other.Height) * 0.52;
+
+            if (sameRow)
+            {
+                if (other.Left + other.Width / 2 < current.Left + current.Width / 2)
+                {
+                    var boundary = other.Right <= current.Left
+                        ? (other.Right + current.Left) / 2
+                        : (other.Left + other.Width / 2 + current.Left + current.Width / 2) / 2;
+                    left = Math.Max(left, boundary + gap / 2);
+                }
+                else
+                {
+                    var boundary = current.Right <= other.Left
+                        ? (current.Right + other.Left) / 2
+                        : (current.Left + current.Width / 2 + other.Left + other.Width / 2) / 2;
+                    right = Math.Min(right, boundary - gap / 2);
+                }
+            }
+
+            var horizontalOverlap = Math.Max(0, Math.Min(current.Right, other.Right) - Math.Max(current.Left, other.Left));
+            var sameColumn = horizontalOverlap >= Math.Min(current.Width, other.Width) * 0.16;
+            if (!sameColumn) continue;
+
+            if (other.Top + other.Height / 2 < current.Top + current.Height / 2)
+            {
+                var boundary = other.Bottom <= current.Top
+                    ? (other.Bottom + current.Top) / 2
+                    : (other.Top + other.Height / 2 + current.Top + current.Height / 2) / 2;
+                top = Math.Max(top, boundary + gap / 2);
+            }
+            else
+            {
+                var boundary = current.Bottom <= other.Top
+                    ? (current.Bottom + other.Top) / 2
+                    : (current.Top + current.Height / 2 + other.Top + other.Height / 2) / 2;
+                bottom = Math.Min(bottom, boundary - gap / 2);
+            }
+        }
+
+        if (right - left < 12)
+        {
+            left = Math.Max(outerMargin, current.Left);
+            right = Math.Min(canvasWidth - outerMargin, Math.Max(left + 12, current.Right));
+        }
+
+        if (bottom - top < 8)
+        {
+            top = Math.Max(outerMargin, current.Top);
+            bottom = Math.Min(canvasHeight - outerMargin, Math.Max(top + 8, current.Bottom));
+        }
+
+        return new Rect(left, top, Math.Max(12, right - left), Math.Max(8, bottom - top));
     }
 
     private static TextBlock CreateFittedText(string value, double width, double maximumHeight, double preferredSize)
@@ -195,10 +298,10 @@ public sealed class TranslationOverlayWindow : Window
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight
         };
 
-        for (var size = preferredSize; size >= 9; size -= 0.5)
+        for (var size = preferredSize; size >= 7.5; size -= 0.5)
         {
             text.FontSize = size;
-            text.LineHeight = Math.Max(10.5, size * 1.12);
+            text.LineHeight = Math.Max(8.5, size * 1.08);
             text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             if (text.DesiredSize.Width <= width && text.DesiredSize.Height <= maximumHeight) break;
         }
@@ -207,7 +310,13 @@ public sealed class TranslationOverlayWindow : Window
         if (text.DesiredSize.Width > width)
         {
             text.TextWrapping = TextWrapping.Wrap;
-            text.Measure(new Size(width, double.PositiveInfinity));
+            for (var size = Math.Min(text.FontSize, preferredSize); size >= 7.5; size -= 0.5)
+            {
+                text.FontSize = size;
+                text.LineHeight = Math.Max(8.5, size * 1.08);
+                text.Measure(new Size(width, double.PositiveInfinity));
+                if (text.DesiredSize.Height <= maximumHeight) break;
+            }
         }
         return text;
     }
