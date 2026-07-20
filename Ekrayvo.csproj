@@ -13,7 +13,7 @@
     <RootNamespace>Ekrayvo</RootNamespace>
     <Title>Ekrayvo</Title>
     <Product>Ekrayvo</Product>
-    <Description>Персональная AI-утилита для работы с содержимым экрана.</Description>
+    <Description>Системная утилита для работы с содержимым экрана.</Description>
     <ApplicationIcon>Assets\Ekrayvo-mint.ico</ApplicationIcon>
     <Version>1.0.0</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
