@@ -52,7 +52,7 @@ Ekrayvo работает как системная утилита: после з
 Понадобятся Windows, Git и .NET 8 SDK.
 
 ```powershell
-git clone <URL-репозитория>
+git clone https://github.com/Gvotem/Ekrayvo.git
 cd Ekrayvo
 dotnet restore Ekrayvo.csproj --locked-mode
 dotnet build Ekrayvo.csproj -c Release --no-restore
