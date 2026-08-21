@@ -11,7 +11,8 @@ namespace Ekrayvo.Views;
 public enum SelectionPurpose
 {
     ImageSearch,
-    TextRecognition
+    TextRecognition,
+    Screenshot
 }
 
 public partial class SelectionWindow : Window
@@ -38,6 +39,20 @@ public partial class SelectionWindow : Window
             SelectionRect.Effect = new DropShadowEffect
             {
                 Color = Color.FromRgb(27, 200, 255),
+                BlurRadius = 22,
+                ShadowDepth = 0,
+                Opacity = 0.9
+            };
+        }
+        else if (purpose == SelectionPurpose.Screenshot)
+        {
+            HintTitle.Text = "Снимок области";
+            HintDescription.Text = "Обведите нужную область · ESC — отмена";
+            SelectionRect.Stroke = new SolidColorBrush(Color.FromRgb(78, 224, 170));
+            SelectionRect.Fill = new SolidColorBrush(Color.FromArgb(18, 78, 224, 170));
+            SelectionRect.Effect = new DropShadowEffect
+            {
+                Color = Color.FromRgb(78, 224, 170),
                 BlurRadius = 22,
                 ShadowDepth = 0,
                 Opacity = 0.9

@@ -13,14 +13,14 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Height" Value="78"/>
-      <Setter Property="Margin" Value="0,4"/>
+      <Setter Property="Height" Value="61"/>
+      <Setter Property="Margin" Value="0,1.5"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="Card" Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="15" Padding="13,11" RenderTransformOrigin="0.5,0.5">
+                    CornerRadius="15" Padding="13,5" RenderTransformOrigin="0.5,0.5">
               <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
               <ContentPresenter/>
             </Border>
@@ -44,8 +44,8 @@
       </Setter>
     </Style>
     <Style x:Key="IconTile" TargetType="Border">
-      <Setter Property="Width" Value="44"/><Setter Property="Height" Value="44"/>
-      <Setter Property="CornerRadius" Value="13"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Width" Value="38"/><Setter Property="Height" Value="38"/>
+      <Setter Property="CornerRadius" Value="12"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
   </Window.Resources>
@@ -128,6 +128,21 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
               <TextBlock Text="Найти изображение" FontSize="14.5" FontWeight="SemiBold"/>
               <TextBlock Text="Выделить область и открыть Lens" Foreground="#A4A8B2" FontSize="11.3" Margin="0,5,0,0"/>
+            </StackPanel>
+            <Path Grid.Column="2" Width="7" Height="12" Stretch="Fill" Stroke="#6F737D" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,1 L6,6 L1,11" VerticalAlignment="Center"/>
+          </Grid>
+        </Button>
+
+        <Button Style="{StaticResource ActionButton}" Click="Screenshot_Click">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource IconTile}" Background="#244EE0AA" BorderBrush="#554EE0AA">
+              <Path Width="21" Height="21" Stretch="Uniform" Stroke="#70E8BE" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M6,3 H3 A2,2 0 0 0 1,5 V8 M12,3 H15 A2,2 0 0 1 17,5 V8 M17,12 V15 A2,2 0 0 1 15,17 H12 M6,17 H3 A2,2 0 0 1 1,15 V12 M5,7 H13 V14 H5 Z"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="Снимок области" FontSize="14.5" FontWeight="SemiBold"/>
+              <TextBlock Text="Скопировать изображение в буфер" Foreground="#A4A8B2" FontSize="11.3" Margin="0,4,0,0"/>
             </StackPanel>
             <Path Grid.Column="2" Width="7" Height="12" Stretch="Fill" Stroke="#6F737D" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,1 L6,6 L1,11" VerticalAlignment="Center"/>
           </Grid>
