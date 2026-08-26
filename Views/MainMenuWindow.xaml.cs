@@ -255,6 +255,20 @@ public partial class MainMenuWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.Message, "Ekrayvo", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
+    private async void Screenshot_Click(object sender, RoutedEventArgs e)
+    {
+        await RunAsync("Выберите область…", async () =>
+        {
+            using var shot = TakeInvocationCapture();
+            var selector = new SelectionWindow(shot, SelectionPurpose.Screenshot, _invokedFromFullscreen);
+            if (selector.ShowDialog() != true || selector.Selection is null) return;
+
+            using var selected = selector.Selection;
+            await ClipboardService.CopyImageAsync(selected);
+            new ScreenshotCopiedWindow().ShowOnMonitor(_invocationPoint);
+        });
+    }
+
     private async Task RunAsync(string status, Func<Task> action)
     {
         if (_working) return;

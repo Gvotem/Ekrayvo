@@ -9,6 +9,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>Ekrayvo</AssemblyName>
     <RootNamespace>Ekrayvo</RootNamespace>
     <Title>Ekrayvo</Title>
