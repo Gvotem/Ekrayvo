@@ -33,7 +33,7 @@ jobs:
         run: .\scripts\Build-Installer.ps1
 
       - name: Upload installer
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: Ekrayvo-Setup
           path: artifacts/installer/Ekrayvo-Setup-*.exe
